@@ -2,3 +2,5 @@
 .superpowers/
 guides/*
 !guides/20261216-000000-haus.json
+.wrangler/
+node_modules/

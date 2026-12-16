@@ -1,24 +1,36 @@
 # ✏️ Zeichne mit Lorenz
 
-Kinder tippen ein, was sie malen möchten. Die App erstellt eine Schritt-für-Schritt-Anleitung für Buntstifte: Ein Stift zeichnet jeden Schritt vor, der Text wird vorgelesen.
+Kinder tippen ein, was sie malen möchten. Stifti erstellt eine Schritt-für-Schritt-Anleitung für Buntstifte: Ein Stift zeichnet jeden Schritt vor, der Text wird vorgelesen.
 
-## Einrichten (einmalig, für Erwachsene)
+- **Webseite:** GitHub Pages (Ordner `public/`, automatisch per GitHub Action bei Push auf `main`).
+- **Speicher + KI-Anfrage:** Cloudflare Worker (`worker/`) mit D1-Datenbank `zeichne`.
+- Anschauen geht ohne Schlüssel. Neue Bilder brauchen einen eigenen [Gemini-API-Schlüssel](https://aistudio.google.com/apikey). Er wird nur im Browser gespeichert und nur für diese Anfrage an den Worker geschickt, der ihn an Google weiterreicht und nie speichert.
 
-1. Node.js ab Version 20 installieren.
-2. Einen Gemini-API-Schlüssel holen: https://aistudio.google.com/apikey
-3. `.env.example` nach `.env` kopieren und den Schlüssel eintragen.
-
-## Starten
+## Worker ändern / deployen
 
 ```bash
-node --env-file=.env server.js
+cd worker
+npx wrangler deploy
 ```
 
-Dann im Browser öffnen: http://localhost:3000
+Modell ändern: `GEMINI_MODEL` in `worker/wrangler.toml`.
 
-## Gut zu wissen
+## Lokal testen
 
-- Jede Anleitung wird als Datei in `guides/` gespeichert. Zum Löschen einfach die Datei löschen.
-- Ein anderes Modell kann in `.env` mit `GEMINI_MODEL` gewählt werden (Standard: `gemini-4-hydrogen`).
-- Eine Anleitung dauert etwa 30–120 Sekunden. Ist das Modell überlastet, erscheint ein Hinweis zum erneuten Versuchen.
-- Tests: `node --test`
+```bash
+cd worker && npx wrangler dev --port 8787     # Worker mit lokaler Datenbank
+cd public && python3 -m http.server 5500       # Seite: http://localhost:5500
+```
+
+Lokale Datenbank einrichten: `npx wrangler d1 migrations apply zeichne --local && npx wrangler d1 execute zeichne --local --file=seed.sql`
+
+## Bild löschen
+
+```bash
+cd worker
+npx wrangler d1 execute zeichne --remote --command "DELETE FROM guides WHERE id = '<id>'"
+```
+
+## Tests
+
+`node --test`

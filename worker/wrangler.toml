@@ -1,0 +1,23 @@
+name = "zeichne-mit-lorenz"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GEMINI_MODEL = "gemini-4-hydrogen"
+ALLOWED_ORIGIN = "https://maierhoferl.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zeichne"
+database_id = "83372344-e057-4e69-980d-45c335f184e5"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "CREATE_LIMIT"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+[observability]
+enabled = true
