@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeichne mit Lorenz</title>
+<style>
+  :root { --blue: #1e6bd6; --bg: #fffaf0; --ink: #2b2b2b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; text-align: center; }
+  h1 { font-size: 2.6rem; margin: 8px 0 24px; }
+  h2 { font-size: 1.6rem; margin: 32px 0 12px; }
+  button, input { font: inherit; font-size: 1.5rem; border-radius: 14px; }
+  button { border: none; background: var(--blue); color: white; padding: 12px 24px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  button.secondary { background: #e3e8f0; color: var(--ink); }
+  form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  input { padding: 12px 16px; border: 3px solid #c9d3e3; width: min(480px, 100%); }
+  .msg { font-size: 1.3rem; min-height: 1.6em; margin: 14px 0; }
+  .msg.error { color: #c0392b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .card { background: white; border: 3px solid #e3e8f0; color: var(--ink); padding: 10px; font-size: 1.2rem; }
+  .card svg { width: 100%; aspect-ratio: 1; }
+  svg path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .old { stroke: #999; }
+  .new { stroke: var(--blue); }
+  .card path { stroke: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 1.3rem; }
+  .top h1 { margin: 0; font-size: 2rem; }
+  #canvas { width: min(70vmin, 100%); aspect-ratio: 1; background: white; border: 3px solid #e3e8f0; border-radius: 20px; margin: 12px auto; display: block; }
+  #stepText { font-size: 1.7rem; line-height: 1.4; min-height: 3em; margin: 8px auto 18px; max-width: 700px; }
+  .nav { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main>
+  <section id="startView">
+    <h1>✏️ Zeichne mit Lorenz</h1>
+    <form id="form">
+      <input id="topic" maxlength="60" placeholder="Was möchtest du malen?" autocomplete="off" autofocus>
+      <button id="go">Los!</button>
+    </form>
+    <p id="msg" class="msg"></p>
+    <h2>Deine Bilder</h2>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="guideView" hidden>
+    <div class="top">
+      <button id="home" class="secondary" title="Zur Startseite">🏠</button>
+      <h1 id="title"></h1>
+      <span id="counter"></span>
+    </div>
+    <svg id="canvas" viewBox="0 0 400 400"></svg>
+    <p id="stepText"></p>
+    <div class="nav">
+      <button id="back" class="secondary">◀ Zurück</button>
+      <button id="again" class="secondary">🔊 Nochmal</button>
+      <button id="next">Weiter ▶</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SVG = 'http://www.w3.org/2000/svg';
+let guide = null, stepNo = 0;
+
+// --- Vorlesen ---
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'de-DE';
+  u.rate = 0.9;
+  const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('de'));
+  u.voice = voices.find((v) => v.name.startsWith('Anna')) || voices[0] || null;
+  speechSynthesis.speak(u);
+}
+window.speechSynthesis?.getVoices(); // lädt die Stimmen vor
+
+// --- Zeichnen ---
+function addPath(svg, d, cls) {
+  const p = document.createElementNS(SVG, 'path');
+  p.setAttribute('d', d);
+  if (cls) p.setAttribute('class', cls);
+  svg.append(p);
+  return p;
+}
+
+function renderStep() {
+  const svg = $('canvas');
+  svg.replaceChildren();
+  guide.steps.slice(0, stepNo).forEach((s) => s.paths.forEach((d) => addPath(svg, d, 'old')));
+  let delay = 0.2;
+  for (const d of guide.steps[stepNo].paths) {
+    const p = addPath(svg, d, 'new');
+    const len = p.getTotalLength();
+    const dur = Math.max(0.6, len / 250);
+    p.style.strokeDasharray = p.style.strokeDashoffset = len;
+    p.getBoundingClientRect(); // Startzustand festhalten, damit die Animation läuft
+    p.style.transition = `stroke-dashoffset ${dur}s linear ${delay}s`;
+    p.style.strokeDashoffset = 0;
+    delay += dur;
+  }
+  const s = guide.steps[stepNo];
+  const last = stepNo === guide.steps.length - 1;
+  $('stepText').textContent = s.text;
+  $('counter').textContent = `Schritt ${stepNo + 1} von ${guide.steps.length}`;
+  $('back').disabled = stepNo === 0;
+  $('next').textContent = last ? 'Fertig 🎉' : 'Weiter ▶';
+  speak(s.text);
+}
+
+// --- Ansichten ---
+function openGuide(g) {
+  guide = g; stepNo = 0;
+  $('title').textContent = g.title;
+  $('startView').hidden = true;
+  $('guideView').hidden = false;
+  renderStep();
+}
+
+function showStart() {
+  window.speechSynthesis?.cancel();
+  $('guideView').hidden = true;
+  $('startView').hidden = false;
+  loadList();
+}
+
+async function loadList() {
+  const guides = await (await fetch('/api/guides')).json();
+  $('grid').replaceChildren(...guides.map((g) => {
+    const card = document.createElement('button');
+    card.className = 'card';
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 400 400');
+    g.steps.forEach((s) => s.paths.forEach((d) => addPath(svg, d)));
+    const label = document.createElement('div');
+    label.textContent = g.title;
+    card.append(svg, label);
+    card.onclick = async () => openGuide(await (await fetch(`/api/guides/${g.id}`)).json());
+    return card;
+  }));
+}
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const topic = $('topic').value.trim();
+  if (!topic) return;
+  $('go').disabled = true;
+  $('msg').className = 'msg';
+  $('msg').textContent = `Ich überlege, wie man ${topic} malt …`;
+  try {
+    const res = await fetch('/api/guides', { method: 'POST', body: JSON.stringify({ topic }) });
+    const data = await res.json();
+    if (!res.ok) throw Object.assign(new Error(), { serverMsg: data.error });
+    $('msg').textContent = '';
+    $('topic').value = '';
+    openGuide(data);
+  } catch (err) {
+    $('msg').className = 'msg error';
+    $('msg').textContent = err.serverMsg || 'Das hat nicht geklappt, probier es nochmal.';
+  } finally {
+    $('go').disabled = false;
+  }
+};
+
+$('back').onclick = () => { if (stepNo > 0) { stepNo--; renderStep(); } };
+$('next').onclick = () => {
+  if (stepNo < guide.steps.length - 1) { stepNo++; renderStep(); } else showStart();
+};
+$('again').onclick = () => renderStep();
+$('home').onclick = showStart;
+
+loadList();
+</script>
+</body>
+</html>

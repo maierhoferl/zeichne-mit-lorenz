@@ -1,0 +1,12 @@
+{
+  "id": "20261216-000000-haus",
+  "title": "Haus",
+  "steps": [
+    { "text": "Male zuerst ein großes Quadrat. Das ist die Wand von deinem Haus.", "paths": ["M 100 200 L 300 200 L 300 360 L 100 360 Z"] },
+    { "text": "Jetzt kommt das Dach: ein großes Dreieck oben auf das Quadrat.", "paths": ["M 80 200 L 200 90 L 320 200 Z"] },
+    { "text": "Male unten in die Mitte eine Tür mit einem kleinen Türknauf.", "paths": ["M 175 360 L 175 290 L 225 290 L 225 360", "M 215 328 A 4 4 0 1 0 215.1 328"] },
+    { "text": "Links und rechts neben die Tür kommt je ein Fenster mit einem Kreuz.", "paths": ["M 120 230 L 160 230 L 160 270 L 120 270 Z", "M 140 230 L 140 270 M 120 250 L 160 250", "M 240 230 L 280 230 L 280 270 L 240 270 Z", "M 260 230 L 260 270 M 240 250 L 280 250"] },
+    { "text": "Jetzt darfst du ausmalen! Das Dach rot, die Wand gelb, die Tür braun und die Fenster hellblau.", "paths": [] }
+  ],
+  "created": "2026-12-16T00:00:00.000Z"
+}

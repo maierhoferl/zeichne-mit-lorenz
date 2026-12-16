@@ -19,11 +19,12 @@ async function askGemini(topic) {
       contents: [{ parts: [{ text: buildPrompt(topic) }] }],
       generationConfig: { responseMimeType: 'application/json', responseSchema: GUIDE_SCHEMA },
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(180_000), // ponytail: Gemini 4 can be slow under load; raise if timeouts continue
   });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  return validateGuide(JSON.parse(data.candidates[0].content.parts[0].text));
+  const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? '').join('');
+  return validateGuide(JSON.parse(text));
 }
 
 async function readBody(req) {
@@ -59,7 +60,8 @@ async function createGuide(req, res) {
     send(res, 201, saved);
   } catch (err) {
     console.error(err);
-    send(res, 502, { error: 'Das hat nicht geklappt, probier es nochmal.' });
+    const busy = String(err.message).startsWith('Gemini 503') || err.name === 'TimeoutError';
+    send(res, 502, { error: busy ? 'Die KI ist gerade sehr beschäftigt. Warte kurz und probier es nochmal.' : 'Das hat nicht geklappt, probier es nochmal.' });
   }
 }
 

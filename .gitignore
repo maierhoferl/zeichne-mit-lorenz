@@ -1,2 +1,4 @@
 .env
 .superpowers/
+guides/*
+!guides/20261216-000000-haus.json
