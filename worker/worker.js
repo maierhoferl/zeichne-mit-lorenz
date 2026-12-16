@@ -1,6 +1,6 @@
 // Cloudflare Worker: public read of drawing guides, creation via the caller's own Gemini key.
 // The key is only forwarded to Google for this one request; it is never stored or logged.
-import { cleanTopic, validateGuide, makeId, isValidId, buildPrompt, GUIDE_SCHEMA } from '../guide.js';
+import { cleanTopic, validateGuide, makeId, isValidId, buildPrompt, GUIDE_SCHEMA, newestHydrogen } from '../guide.js';
 
 function corsHeaders(req, env) {
   const origin = req.headers.get('origin') || '';
@@ -27,12 +27,37 @@ async function askGemini(topic, key, model) {
       contents: [{ parts: [{ text: buildPrompt(topic) }] }],
       generationConfig: { responseMimeType: 'application/json', responseSchema: GUIDE_SCHEMA },
     }),
-    signal: AbortSignal.timeout(180_000),
+    signal: AbortSignal.timeout(120_000),
   });
   if (!res.ok) throw new GeminiError(res.status, `Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? '').join('');
   return validateGuide(JSON.parse(text));
+}
+
+// Cheap models, tried in order; aliases, so no model update needed.
+async function modelChain(key) {
+  let hydrogen = 'gemini-4-hydrogen'; // ponytail: fallback if the models list fails
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', {
+      headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) hydrogen = newestHydrogen((await res.json()).models.map((m) => m.name)) || hydrogen;
+  } catch {}
+  return ['gemini-flash-latest', 'gemini-flash-lite-latest', hydrogen];
+}
+
+// Busy or broken answer → next model. Key problems stop at once.
+async function askAnyGemini(topic, key) {
+  let lastErr;
+  for (const model of await modelChain(key)) {
+    try { return await askGemini(topic, key, model); } catch (err) {
+      console.error(`${model}: ${err.message}`); // message only: never the request headers (key)
+      if ([400, 401, 403].includes(err.status)) throw err;
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }
 
 async function createGuide(req, env, cors) {
@@ -47,7 +72,7 @@ async function createGuide(req, env, cors) {
   if (!topic) return json(400, { error: 'Bitte schreib, was du malen möchtest (höchstens 60 Zeichen).' }, cors);
 
   try {
-    const guide = await askGemini(topic, key, env.GEMINI_MODEL);
+    const guide = await askAnyGemini(topic, key);
     const now = new Date();
     const saved = { id: makeId(guide.title, now), ...guide, created: now.toISOString() };
     await env.DB.prepare('INSERT INTO guides (id, title, steps, created) VALUES (?, ?, ?, ?)')

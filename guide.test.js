@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanTopic, validateGuide, makeId, isValidId } from './guide.js';
+import { cleanTopic, validateGuide, makeId, isValidId, newestHydrogen } from './guide.js';
 
 const step = (n = 1) => ({ text: 'Male einen Kreis.', paths: Array(n).fill('M 10 10 L 20 20') });
 
@@ -31,4 +31,9 @@ test('makeId / isValidId', () => {
   assert.ok(isValidId(id));
   assert.ok(!isValidId('../.env'));
   assert.ok(!isValidId(''));
+});
+
+test('newestHydrogen picks highest version, ignores variants', () => {
+  assert.equal(newestHydrogen(['models/gemini-4-hydrogen', 'models/gemini-10-hydrogen', 'models/gemini-4.5-hydrogen', 'models/gemini-11-hydrogen-tts']), 'gemini-10-hydrogen');
+  assert.equal(newestHydrogen(['models/gemini-flash-latest']), null);
 });

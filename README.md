@@ -13,7 +13,7 @@ cd worker
 npx wrangler deploy
 ```
 
-Modell ändern: `GEMINI_MODEL` in `worker/wrangler.toml`.
+KI-Modelle: `gemini-flash-latest`, dann `gemini-flash-lite-latest`, dann neuestes `gemini-*-hydrogen` (bei Überlastung oder Fehler das nächste). Siehe `modelChain` in `worker/worker.js`.
 
 ## Lokal testen
 

@@ -64,3 +64,9 @@ Regeln:
 - Der LETZTE Schritt ist ein Ausmal-Tipp: welche Buntstift-Farben für welche Teile. Dort ist "paths" leer [].
 - Ist das Thema für Kinder ungeeignet (Gewalt, Gruseliges, Erwachseneninhalte), wähle stattdessen ein niedliches harmloses Tier und erkläre das im ersten Schritt freundlich.`;
 }
+
+// Newest "gemini-<version>-hydrogen" from a models list (no -latest alias exists for hydrogen).
+export function newestHydrogen(names) {
+  const found = names.map((n) => n.replace(/^models\//, '')).filter((n) => /^gemini-[\d.]+-hydrogen$/.test(n));
+  return found.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))[0] || null;
+}
