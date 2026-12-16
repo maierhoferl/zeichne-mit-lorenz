@@ -9,18 +9,18 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --sky: #cfeaff; --paper: #fffef9; --ink: #23324a; --line: #dbe7f3;
     --red: #f2545b; --yellow: #ffc73b; --green: #3dbe6a; --blue: #2e86f0; --purple: #9a5cf0;
-    --hand: "Gochi Hand", "Chalkboard SE", "Comic Sans MS", cursive;
-    --body: "Nunito", "Avenir Next", system-ui, sans-serif;
+    --hand: "Andika", "Avenir Next", system-ui, sans-serif;
+    --body: "Andika", "Avenir Next", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   html { background: var(--sky); }
   body {
-    margin: 0; min-height: 100vh; font-family: var(--body); font-weight: 600; color: var(--ink);
+    margin: 0; min-height: 100vh; font-family: var(--body); font-weight: 400; color: var(--ink);
     background:
       radial-gradient(circle at 3% 18%, #fff 0 38px, transparent 39px),
       radial-gradient(circle at 6% 15%, #fff 0 30px, transparent 31px),
@@ -45,7 +45,7 @@
   /* Hero */
   .hero { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
   .mascot { width: 120px; height: 120px; flex: none; animation: wiggle 3.2s ease-in-out infinite; transform-origin: 20% 90%; }
-  h1 { font-family: var(--hand); font-weight: 400; font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1; margin: 0; position: relative; }
+  h1 { font-family: var(--hand); font-weight: 700; font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1; margin: 0; position: relative; }
   h1 svg { position: absolute; left: 0; right: 0; bottom: -18px; width: 100%; height: 24px; overflow: visible; }
   h1 svg path { fill: none; stroke: var(--yellow); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: underline 1s .3s ease-out forwards; }
   .tagline { text-align: center; font-size: 1.25rem; margin: 30px 0 22px; }
@@ -78,7 +78,7 @@
   .loading p { font-family: var(--hand); font-size: 1.8rem; margin: 0; text-align: center; }
 
   /* Gallery */
-  h2 { font-family: var(--hand); font-weight: 400; font-size: 2.3rem; margin: 46px 0 18px; text-align: center; }
+  h2 { font-family: var(--hand); font-weight: 700; font-size: 2.3rem; margin: 46px 0 18px; text-align: center; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 28px 22px; }
   .card {
     position: relative; background: #fff; border: 3px solid var(--line); border-radius: 6px; padding: 14px 12px 10px;
@@ -115,7 +115,7 @@
   .link { background: none; border: none; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
   dialog { border: 4px solid var(--ink); border-radius: 26px; padding: 28px; max-width: 520px; color: var(--ink); background: var(--paper); box-shadow: 0 10px 0 var(--ink); }
   dialog::backdrop { background: rgba(35, 50, 74, .45); }
-  dialog h3 { font-family: var(--hand); font-weight: 400; font-size: 2.2rem; margin: 0 0 8px; }
+  dialog h3 { font-family: var(--hand); font-weight: 700; font-size: 2.2rem; margin: 0 0 8px; }
   dialog p { font-size: 1.05rem; line-height: 1.5; margin: 0 0 14px; }
   dialog input { font-size: 1.1rem; width: 100%; margin-bottom: 16px; }
   dialog a { color: var(--blue); font-weight: 800; }
